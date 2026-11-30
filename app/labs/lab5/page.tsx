@@ -1,8 +1,30 @@
+import PathParameters from "./PathParameters";
+import QueryParameters from "./QueryParameters";
+import WorkingWithRemoteObjects from "./WorkingWithRemoteObjects";
+import WorkingWithRemoteArrays from "./WorkingWithRemoteArrays";
+import HttpClient from "./HttpClient";
+import HelloRoute from "./HelloRoute";
+import CalculatorNextWebApiClient from "./Calculator";
+import WorkingWithRemoteObjectsAsynchronously from "./WorkingWithRemoteObjectsAsync";
+import WorkingWithRemoteArraysAsynchronously from "./WorkingWithRemoteArraysAsync";
+
 export default function Lab5() {
+  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
   return (
     <div id="wd-lab5">
       <h2>Lab 5</h2>
-      <h3>RESTful Web APIs</h3>
+      <a id="wd-welcome-link" href={`${HTTP_SERVER}/lab5/welcome`}>
+        Welcome
+      </a>
+      <PathParameters />
+      <QueryParameters />
+      <WorkingWithRemoteObjects />
+      <WorkingWithRemoteArrays />
+      <HttpClient />
+      <WorkingWithRemoteObjectsAsynchronously />
+      <WorkingWithRemoteArraysAsynchronously />
+      <HelloRoute />
+      <CalculatorNextWebApiClient />
     </div>
   );
 }

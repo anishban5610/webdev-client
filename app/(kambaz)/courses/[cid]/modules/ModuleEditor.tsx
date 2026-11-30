@@ -1,19 +1,36 @@
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
-import { useParams } from "next/navigation";
-import { useModulesStore } from "../../../store/modulesStore";
 
-export default function ModuleEditor() {
-  const { cid } = useParams();
+export default function ModuleEditor({ onAddModule, disabled }: {
+  onAddModule: (name: string) => Promise<void>;
+  disabled: boolean;
+}) {
   const [show, setShow] = useState(false);
   const [moduleName, setModuleName] = useState("");
-  const addModule = useModulesStore((state) => state.addModule);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function addModule() {
+    if (!moduleName.trim()) return;
+    setSaving(true);
+    setError("");
+    try {
+      await onAddModule(moduleName);
+      setModuleName("");
+      setShow(false);
+    } catch {
+      setError("Unable to add module");
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
     <>
       <button
         type="button"
         className="inline-flex items-center gap-1 rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
         id="wd-add-module-btn"
+        disabled={disabled}
         onClick={() => setShow(true)}
       >
         <FaPlus /> Module
@@ -43,6 +60,7 @@ export default function ModuleEditor() {
                 id="wd-add-module-name"
                 placeholder="Module name"
               />
+              {error && <p role="alert" className="text-red-800">{error}</p>}
             </div>
             <div className="flex justify-end gap-2 border-t border-neutral-200 px-4 py-3">
               <button
@@ -55,12 +73,8 @@ export default function ModuleEditor() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (!moduleName.trim()) return;
-                  addModule({ name: moduleName, course: String(cid) });
-                  setModuleName("");
-                  setShow(false);
-                }}
+                onClick={addModule}
+                disabled={saving || disabled}
                 className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
                 id="wd-add-module-submit"
               >

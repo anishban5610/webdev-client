@@ -1,11 +1,12 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
+import { useCoursesStore, type Course } from "../../store/coursesStore";
+import { fetchAllCourses } from "../client";
 
 export default function CoursesLayout({
   children,
@@ -15,8 +16,20 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
-  const course = courses.find((c) => c._id === courseId);
+  const cachedCourse = courses.find((c) => c._id === courseId);
+  const [loadedCourse, setLoadedCourse] = useState<Course>();
+  const course = cachedCourse ?? (loadedCourse?._id === courseId ? loadedCourse : undefined);
   const [showCourseNav, setShowCourseNav] = useState(true);
+
+  useEffect(() => {
+    if (!courseId || cachedCourse) return;
+    let active = true;
+    fetchAllCourses().then(
+      (courses) => { if (active) setLoadedCourse(courses.find((course) => course._id === courseId)); },
+      () => {}
+    );
+    return () => { active = false; };
+  }, [courseId, cachedCourse]);
 
   return (
     <div id="wd-courses">

@@ -3,19 +3,17 @@
 
 import ModuleControlButtons from "./ModuleControlButtons";
 import Lesson from "./Lesson";
-import {
-  useModulesStore,
-  type CourseModule,
-} from "../../../store/modulesStore";
+import type { CourseModule } from "../../../store/modulesStore";
 
 export default function Module({
   module,
+  onUpdate,
+  onRemove,
 }: {
   module: CourseModule;
+  onUpdate: (module: Pick<CourseModule, "_id" | "name">) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
 }) {
-  const updateModule = useModulesStore(
-    (state) => state.updateModule
-  );
 
   return (
     <li className="wd-module mb-5 overflow-hidden border border-neutral-400 p-0 text-xl">
@@ -24,18 +22,12 @@ export default function Module({
           <input
             className="w-1/2 rounded border border-neutral-300 px-2 py-1 text-base"
             defaultValue={module.name}
-            onChange={(e) =>
-              updateModule({
-                ...module,
-                name: e.target.value,
-              })
-            }
+            aria-label="Module name"
+            autoFocus
             onKeyDown={(e) => {
               if (e.key === "Enter") {
-                updateModule({
-                  ...module,
-                  editing: false,
-                });
+                const name = e.currentTarget.value.trim();
+                if (name) void onUpdate({ _id: module._id, name });
               }
             }}
           />
@@ -43,7 +35,7 @@ export default function Module({
           <span>{module.name}</span>
         )}
 
-        <ModuleControlButtons moduleId={module._id} />
+        <ModuleControlButtons moduleId={module._id} onRemove={onRemove} />
       </div>
 
       <ul className="wd-lessons m-0 list-none p-0">

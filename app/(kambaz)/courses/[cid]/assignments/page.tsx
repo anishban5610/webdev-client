@@ -1,17 +1,38 @@
 import { FaPlus, FaSearch } from "react-icons/fa";
 import Link from "next/link";
 import AssignmentItem from "./AssignmentItem";
-import * as db from "../../../database";
+import * as client from "../../assignmentsClient";
+import { useAssignmentsStore } from "../../../store/assignmentsStore";
 
-export default async function Assignments({
+export default function Assignments({
   params,
 }: {
   params: Promise<{ cid: string }>;
 }) {
-  const { cid } = await params;
-  const assignments = db.assignments.filter(
-    (assignment) => assignment.course === cid,
-  );
+  const { cid } = use(params);
+  const assignments = useAssignmentsStore((state) => state.assignments);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+  const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    client.findAssignmentsForCourse(cid).then(
+      (items) => { if (active) { setAssignments(items); setError(""); } },
+      () => { if (active) setError("Unable to load assignments"); }
+    );
+    return () => { active = false; };
+  }, [cid, setAssignments]);
+
+  async function onDelete(id: string) {
+    try {
+      await client.deleteAssignment(id);
+      deleteAssignment(id);
+      setError("");
+    } catch {
+      setError("Unable to delete assignment");
+    }
+  }
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -52,13 +73,15 @@ export default async function Assignments({
           <FaPlus />
         </button>
       </h3>
+      {error && <p role="alert" className="text-red-800">{error}</p>}
       <ul id="wd-assignment-list" className="m-0 list-none p-0">
-        {assignments.map((assignment) => (
+        {assignments.filter((assignment) => assignment.course === cid).map((assignment) => (
           <AssignmentItem
             key={assignment._id}
             cid={cid}
             aid={assignment._id}
             title={assignment.title}
+            onDelete={() => onDelete(assignment._id)}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
           />
         ))}
@@ -66,3 +89,6 @@ export default async function Assignments({
     </div>
   );
 }
+"use client";
+
+import { use, useEffect, useState } from "react";

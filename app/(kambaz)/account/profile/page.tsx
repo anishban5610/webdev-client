@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import * as client from "../client";
 import {
   useAccountContext,
   type User,
@@ -10,7 +11,9 @@ import {
 
 export default function Profile() {
   const [profile, setProfile] = useState<User | null>(null);
-  const [dob, setDob] = useState("2000-01-01");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const { currentUser, setCurrentUser } = useAccountContext();
   const router = useRouter();
@@ -27,9 +30,31 @@ export default function Profile() {
     setProfile(currentUser);
   }, [currentUser, router]);
 
-  const signout = () => {
-    setCurrentUser(null);
-    router.push("/account/signin");
+  const signout = async () => {
+    setError("");
+    try {
+      await client.signout();
+      setCurrentUser(null);
+      router.push("/account/signin");
+    } catch (error) {
+      setError(client.accountError(error, "Unable to sign out"));
+    }
+  };
+
+  const updateProfile = async () => {
+    if (!profile) return;
+    setError("");
+    setSaving(true);
+    try {
+      const user = await client.updateUser({ ...profile, ...(password ? { password } : {}) });
+      setCurrentUser(user);
+      setProfile(user);
+      setPassword("");
+    } catch (error) {
+      setError(client.accountError(error, "Unable to update profile"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (!currentUser || !profile) return null;
@@ -39,6 +64,7 @@ export default function Profile() {
       <h3 className="mb-3 text-2xl font-semibold">
         Profile
       </h3>
+      {error && <p role="alert" className="text-red-800">{error}</p>}
 
       {/* Username */}
       <input
@@ -57,15 +83,11 @@ export default function Profile() {
       {/* Password */}
       <input
         id="wd-password"
-        value={profile.password}
-        placeholder="password"
+        value={password}
+        placeholder="New password"
+        autoComplete="new-password"
         type="password"
-        onChange={(e) =>
-          setProfile({
-            ...profile,
-            password: e.target.value,
-          })
-        }
+        onChange={(e) => setPassword(e.target.value)}
         className={`wd-password ${inputStyle}`}
       />
 
@@ -97,12 +119,12 @@ export default function Profile() {
         className={inputStyle}
       />
 
-      {/* Date of Birth - Local State */}
+      {/* Date of Birth */}
       <input
         id="wd-dob"
         type="date"
-        value={dob}
-        onChange={(e) => setDob(e.target.value)}
+        value={profile.dob ?? ""}
+        onChange={(e) => setProfile({ ...profile, dob: e.target.value })}
         className={inputStyle}
       />
 
@@ -125,12 +147,7 @@ export default function Profile() {
       <select
         id="wd-role"
         value={profile.role}
-        onChange={(e) =>
-          setProfile({
-            ...profile,
-            role: e.target.value as User["role"],
-          })
-        }
+        disabled
         className={inputStyle}
       >
         <option value="USER">User</option>
@@ -139,11 +156,17 @@ export default function Profile() {
         <option value="STUDENT">Student</option>
       </select>
 
+      <button type="button" id="wd-update-profile-btn" onClick={updateProfile} disabled={saving}
+        className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white">
+        Save Profile
+      </button>
+
       {/* Sign Out */}
       <button
         type="button"
         id="wd-signout-btn"
         onClick={signout}
+        disabled={saving}
         className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white"
       >
         Sign out

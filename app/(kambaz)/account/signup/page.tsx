@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAccountContext } from "../AccountContext";
+import * as client from "../client";
 
 export default function Signup() {
   const [username, setUsername] = useState("");
@@ -13,26 +14,20 @@ export default function Signup() {
 
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
+  const [error, setError] = useState("");
 
-  const signup = () => {
-    if (!username.trim() || !password) return;
-    if (password !== verifyPassword) return;
-
-    setCurrentUser({
-      _id: crypto.randomUUID(),
-      username: username.trim(),
-      password,
-      firstName: "",
-      lastName: "",
-      email: "",
-      role: "STUDENT",
-      loginId: "",
-      section: "",
-      lastActivity: "",
-      totalActivity: "",
-    });
-
-    router.push("/account/profile");
+  const signup = async () => {
+    if (password !== verifyPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+    setError("");
+    try {
+      setCurrentUser(await client.signup({ username, password }));
+      router.push("/account/profile");
+    } catch (error) {
+      setError(client.accountError(error, "Unable to sign up"));
+    }
   };
 
   return (
@@ -40,6 +35,7 @@ export default function Signup() {
       <h3 className="mb-3 text-2xl font-semibold">
         Sign up
       </h3>
+      {error && <p role="alert" className="text-red-800">{error}</p>}
 
       <input
         id="wd-username"
