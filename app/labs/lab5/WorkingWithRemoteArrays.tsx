@@ -23,6 +23,7 @@ export default function WorkingWithRemoteArrays() {
 <input id="wd-todo-id" value={todo.id}
   onChange={(e) => setTodo({ ...todo, id: e.target.value })} />
     <a id="wd-create-todo" href={`${API}/create`}>Create Todo</a>
+    <a id="wd-retrieve-completed-todos" href={`${API}?completed=true`}>Get Completed Todos</a>
       <div className="flex flex-wrap gap-2">
         <a id="wd-update-todo-title"
           href={`${API}/${encodeURIComponent(todo.id)}/title/${encodeURIComponent(todo.title)}`}>
