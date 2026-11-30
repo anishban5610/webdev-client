@@ -1,3 +1,6 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import Link from "next/link";
 import AssignmentItem from "./AssignmentItem";
@@ -89,6 +92,3 @@ export default function Assignments({
     </div>
   );
 }
-"use client";
-
-import { use, useEffect, useState } from "react";
