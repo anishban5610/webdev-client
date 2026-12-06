@@ -5,7 +5,7 @@ export default function Labs() {
     <div id="wd-labs">
       <h1>Labs - Anish Banerjee</h1>
       <ul>
-        <li> 
+        <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
         </li>
         <li>
