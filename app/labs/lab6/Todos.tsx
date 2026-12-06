@@ -8,7 +8,7 @@ const findButton = `${button} border-indigo-700 bg-indigo-600`;
 
 export default function Todos() {
   const [todos, setTodos] = useState<client.Todo[]>([]);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState("Learn Mongoose");
   const [completedOnly, setCompletedOnly] = useState(false);
   const [selected, setSelected] = useState<client.Todo>();
   const [loaded, setLoaded] = useState(false);
@@ -58,9 +58,9 @@ export default function Todos() {
   }
 
   return (
-    <section className="mt-4 border-b border-neutral-400 pb-2 font-sans text-[13px] leading-5 text-neutral-900">
+    <section className="mt-4 border-b border-neutral-400 pb-3 text-[13px] leading-5 text-neutral-900">
       <h3 className="mb-4 text-base font-bold">Lab 6 todos (Mongoose CRUD)</h3>
-      <form onSubmit={(event) => {
+      <form className="font-sans text-xs" onSubmit={(event) => {
         event.preventDefault();
         if (!busy && title.trim()) void run(create);
       }}>
@@ -115,7 +115,7 @@ export default function Todos() {
         ))}
       </ul>
       {selected && <p className="mt-2" role="status">
-        {selected.title} ({selected.completed ? "completed" : "incomplete"}) · ID {selected._id}
+        {selected.title} ({selected.completed ? "completed" : "incomplete"}) ? ID {selected._id}
       </p>}
     </section>
   );

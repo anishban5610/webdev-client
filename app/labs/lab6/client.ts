@@ -1,7 +1,6 @@
 import axios from "axios";
 
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:4000";
-const TODOS_URL = `${HTTP_SERVER}/api/lab6/todos`;
+const TODOS_URL = "/api/lab6/todos";
 
 export type Todo = {
   _id: string;
@@ -40,6 +39,6 @@ export type ConnectionStatus = {
 };
 
 export async function readConnectionStatus() {
-  const response = await axios.get<ConnectionStatus>(`${HTTP_SERVER}/api/lab6/status`);
+  const response = await axios.get<ConnectionStatus>("/api/lab6/status");
   return response.data;
 }

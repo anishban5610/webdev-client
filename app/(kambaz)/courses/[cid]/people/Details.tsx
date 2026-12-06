@@ -15,11 +15,12 @@ const labels = {
   email: "Email",
 } as const;
 
-export default function PeopleDetails({ userId, canDelete, onClose, onChange }: {
+export default function PeopleDetails({ userId, canDelete, onClose, onChange, lab = false }: {
   userId: string;
   canDelete: boolean;
   onClose: () => void;
   onChange: () => void;
+  lab?: boolean;
 }) {
   const [fields, setFields] = useState(empty);
   const [user, setUser] = useState<User>();
@@ -27,6 +28,10 @@ export default function PeopleDetails({ userId, canDelete, onClose, onChange }: 
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState("");
+  const canEdit = !lab || user?.demoEditable;
+  const editableFields = lab
+    ? userId ? ["firstName", "lastName"] as const : ["username", "password", "firstName", "lastName"] as const
+    : Object.keys(labels) as (keyof typeof labels)[];
 
   useEffect(() => {
     if (!userId) return;
@@ -68,7 +73,9 @@ export default function PeopleDetails({ userId, canDelete, onClose, onChange }: 
     event.preventDefault();
     const { password, ...updates } = fields;
     void change(() => userId
-      ? client.updateUser({ _id: userId, ...updates, ...(password ? { password } : {}) })
+      ? client.updateUser(lab
+        ? { _id: userId, firstName: fields.firstName, lastName: fields.lastName }
+        : { _id: userId, ...updates, ...(password ? { password } : {}) })
       : client.createUser(fields));
   }
 
@@ -79,7 +86,7 @@ export default function PeopleDetails({ userId, canDelete, onClose, onChange }: 
       {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
       {editing ? (
         <form onSubmit={save} className="grid gap-3">
-          {(Object.keys(labels) as (keyof typeof labels)[]).map((field) => (
+          {editableFields.map((field) => (
             <label key={field} className="grid gap-1">
               {labels[field]}
               <input className="rounded border border-neutral-400 px-2 py-1"
@@ -90,13 +97,13 @@ export default function PeopleDetails({ userId, canDelete, onClose, onChange }: 
                 onChange={(event) => setFields({ ...fields, [field]: event.target.value })} />
             </label>
           ))}
-          <label className="grid gap-1">
+          {!lab && <label className="grid gap-1">
             Role
             <select className="rounded border border-neutral-400 px-2 py-1" value={fields.role}
               onChange={(event) => setFields({ ...fields, role: event.target.value })}>
               {roles.map((role) => <option key={role}>{role}</option>)}
             </select>
-          </label>
+          </label>}
           <button className="wd-save rounded bg-blue-700 px-3 py-1 text-white" disabled={busy}>Save</button>
         </form>
       ) : user && (
@@ -111,8 +118,8 @@ export default function PeopleDetails({ userId, canDelete, onClose, onChange }: 
             <dt>Total activity</dt><dd className="wd-total-activity">{user.totalActivity}</dd>
           </dl>
           <div className="flex gap-3">
-            <button type="button" className="wd-edit underline" disabled={busy} onClick={() => setEditing(true)}>Edit</button>
-            {canDelete && (
+            {canEdit && <button type="button" className="wd-edit underline" disabled={busy} onClick={() => setEditing(true)}>Edit</button>}
+            {canDelete && canEdit && (
               <button type="button" className="wd-delete text-red-800 underline" disabled={busy}
                 onClick={() => confirmDelete ? void change(() => client.deleteUser(userId)) : setConfirmDelete(true)}>
                 {confirmDelete ? "Confirm delete" : "Delete"}

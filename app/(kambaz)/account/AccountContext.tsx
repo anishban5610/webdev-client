@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type usersJson from "../database/users.json";
 
-export type User = Omit<(typeof usersJson)[number], "password"> & { dob?: string };
+export type User = Omit<(typeof usersJson)[number], "password"> & { dob?: string; demoEditable?: boolean };
 
 type AccountContextValue = {
   currentUser: User | null;

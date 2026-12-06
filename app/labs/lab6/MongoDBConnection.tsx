@@ -22,7 +22,7 @@ export default function MongoDBConnection() {
   }
 
   return (
-    <section className="mt-4 border-b border-neutral-400 pb-2 font-sans text-[13px] leading-5 text-neutral-900">
+    <section className="mt-4 border-b border-neutral-400 pb-3 text-[13px] leading-5 text-neutral-900">
       <h3 className="mb-4 text-base font-bold">MongoDB connection</h3>
       <p className="mb-3">
         Set{" "}
@@ -37,12 +37,12 @@ export default function MongoDBConnection() {
         onClick={checkConnection}
         disabled={loading}
       >
-        {loading ? "Reading connection status…" : "Read connection status"}
+        {loading ? "Reading connection status..." : "Read connection status"}
       </button>
       {error && <p className="mt-1.5" role="alert">{error}</p>}
-      {status && (
+      {!error && (
         <pre className="mt-1.5 overflow-x-auto font-mono text-[11px] leading-[17px]" role="status">
-          {JSON.stringify(status, null, 2)}
+          {loading ? "Reading connection status..." : status ? JSON.stringify(status, null, 2) : "Click to read the connection status."}
         </pre>
       )}
     </section>
