@@ -1,11 +1,12 @@
 import axios from "axios";
+import type { User } from "../account/AccountContext";
 import type { Course } from "../store/coursesStore";
 import type { CourseModule } from "../store/modulesStore";
 
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:4000";
 const COURSES_API = `${HTTP_SERVER}/api/courses`;
 const MODULES_API = `${HTTP_SERVER}/api/modules`;
-const MY_COURSES_API = `${HTTP_SERVER}/api/users/current/courses`;
+const MY_COURSES_API = "/api/users/current/courses";
 const axiosWithCredentials = axios.create({ withCredentials: true });
 
 export const fetchAllCourses = async () => (await axios.get<Course[]>(COURSES_API)).data;
@@ -27,3 +28,6 @@ export const deleteModule = async (moduleId: string) => {
 };
 export const updateModule = async (module: Pick<CourseModule, "_id" | "name">) =>
   (await axios.put<CourseModule>(`${MODULES_API}/${encodeURIComponent(module._id)}`, { name: module.name })).data;
+
+export const findUsersForCourse = async (courseId: string) =>
+  (await axios.get<User[]>(`${COURSES_API}/${encodeURIComponent(courseId)}/users`)).data;

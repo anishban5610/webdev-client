@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useAccountContext } from "./AccountContext";
 
 export default function AccountNavigation() {
   const { currentUser } = useAccountContext();
   const links = currentUser
-    ? (["profile"] as const)
+    ? (currentUser.role === "ADMIN" ? ["profile", "users"] : ["profile"])
     : (["signin", "signup"] as const);
-  const pathname = usePathname() ?? "";
   return (
     <div id="wd-account-navigation">
       {links.map((link) => (
@@ -19,7 +17,7 @@ export default function AccountNavigation() {
               ? "Signin"
               : link === "signup"
                 ? "Signup"
-                : "Profile"}
+                : link === "users" ? "Users" : "Profile"}
           </Link>
           <br />
         </span>

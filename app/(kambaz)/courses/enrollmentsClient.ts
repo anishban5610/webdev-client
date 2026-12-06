@@ -1,7 +1,6 @@
 import axios from "axios";
 
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
-const api = axios.create({ baseURL: `${HTTP_SERVER}/api/users`, withCredentials: true });
+const api = axios.create({ baseURL: "/api/users", withCredentials: true });
 
 export const enrollIntoCourse = async (courseId: string) => {
   await api.post(`/current/courses/${encodeURIComponent(courseId)}`);

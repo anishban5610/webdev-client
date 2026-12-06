@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:4000";
 
 const LINKS = [
   { href: "/labs", id: "wd-home-link", label: "Home", match: (p: string) => p === "/labs" },
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/labs/lab3", id: "wd-lab3-link", label: "Lab 3", match: (p: string) => p.includes("/lab3") },
   { href: "/labs/lab4", id: "wd-lab4-link", label: "Lab 4", match: (p: string) => p.includes("/lab4") },
   { href: "/labs/lab5", id: "wd-lab5-link", label: "Lab 5", match: (p: string) => p.includes("/lab5") },
+  { href: "/labs/lab6", id: "wd-lab6-link", label: "Lab 6", match: (p: string) => p.includes("/lab6") },
   { href: "/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false},
   { href: "https://github.com/anishban5610/webdev-client", id: "wd-github", label: "Github", match: () => false},
   { href: "https://github.com/anishban5610/webdev-server", id: "wd-server-github", label: "Server GitHub", match: () => false },
@@ -46,9 +47,7 @@ export default function TOC() {
           </li>
         );
       })}
-      {HTTP_SERVER && (
-        <li><a id="wd-server-link" href={new URL("/", HTTP_SERVER).href}>Node Server</a></li>
-      )}
+      <li><a id="wd-server-link" href={new URL("/", HTTP_SERVER).href}>Node Server</a></li>
     </ul>
   );
 }
