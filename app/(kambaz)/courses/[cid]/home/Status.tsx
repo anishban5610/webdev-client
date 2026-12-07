@@ -1,4 +1,6 @@
-import { FaCheckCircle, FaPlayCircle } from "react-icons/fa";
+"use client";
+
+import { FaCheckCircle, FaPlayCircle, FaRegCalendarAlt } from "react-icons/fa";
 import { MdDoNotDisturbAlt } from "react-icons/md";
 import { FaFileImport } from "react-icons/fa";
 import { MdLabelImportant } from "react-icons/md";
@@ -6,8 +8,35 @@ import { GiSelect } from "react-icons/gi";
 import { FaChartSimple } from "react-icons/fa6";
 import { TfiAnnouncement } from "react-icons/tfi";
 import { CiBellOn } from "react-icons/ci";
+import { useAccountContext } from "../../../account/AccountContext";
+
+const studentActions = [
+  { label: "View Course Stream", Icon: FaChartSimple },
+  { label: "Course Analytics", Icon: FaChartSimple },
+  { label: "View Course Calendar", Icon: FaRegCalendarAlt },
+  { label: "View Course Notifications", Icon: CiBellOn },
+];
 
 export default function CourseStatus() {
+  const { currentUser } = useAccountContext();
+
+  if (currentUser?.role !== "FACULTY") {
+    return (
+      <div id="wd-course-status" className="space-y-1">
+        {studentActions.map(({ label, Icon }) => (
+          <button
+            key={label}
+            type="button"
+            className="flex w-full items-center gap-1 rounded border border-neutral-200 bg-neutral-100 px-3 py-2 text-left text-sm text-neutral-800"
+          >
+            <Icon aria-hidden="true" className="shrink-0 text-base" />
+            {label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div id="wd-course-status">
       <h2 className="mb-3 text-xl font-semibold">Course Status</h2>
