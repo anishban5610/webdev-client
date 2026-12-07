@@ -71,7 +71,7 @@ export default function QuizRunner({ delivery, update, camera, back, backLabel, 
   const questions = delivery.oneQuestionAtATime ? delivery.questions.slice(index, index + 1) : delivery.questions;
   return <section className="max-w-4xl space-y-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className={heading + " mb-0"}>{preview ? "Preview ? " : ""}{delivery.title}</h1>
+      <h1 className={heading + " mb-0"}>{preview ? "Preview \u00b7 " : ""}{delivery.title}</h1>
       <button type="button" className={secondary} onClick={leave}>{backLabel}</button>
     </header>
     <Alert message={error} />
@@ -87,7 +87,7 @@ export default function QuizRunner({ delivery, update, camera, back, backLabel, 
         const locked = delivery.lockQuestions && Boolean(saved[question._id]?.trim());
         const select = (answer: string) => setAnswers((current) => ({ ...current, [question._id]: answer }));
         return <fieldset key={question._id} disabled={busy || remaining === 0 || locked} className="space-y-3 rounded border p-4">
-          <legend className="px-1 font-semibold">{question.title} ? {question.points} pts</legend>
+          <legend className="px-1 font-semibold">{question.title} &middot; {question.points} pts</legend>
           <RichText html={question.prompt} />
           {question.type === "fill-in-the-blank" ? <label className="block">Your answer
             <input className={field} value={answers[question._id] ?? ""} onChange={(event) => select(event.target.value)} />

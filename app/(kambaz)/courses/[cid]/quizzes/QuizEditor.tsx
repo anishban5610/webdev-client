@@ -40,7 +40,7 @@ export default function QuizEditor({ initialTab = "Details" }: { initialTab?: Ta
     return () => { current = false; };
   }, [cid, qid]);
 
-  if (!quiz) return error ? <Alert message={error} /> : <p>Loading editor?</p>;
+  if (!quiz) return error ? <Alert message={error} /> : <p>Loading editor&hellip;</p>;
   const update = (fields: Partial<Quiz>) => setQuiz({ ...quiz, ...fields });
   const points = quiz.questions.reduce((sum, question) => sum + question.points, 0);
   async function save(publish: boolean) {
@@ -107,7 +107,7 @@ export default function QuizEditor({ initialTab = "Details" }: { initialTab?: Ta
         {quiz.questions.length === 0 && !draft && <p>No questions yet.</p>}
         {quiz.questions.filter((question) => question._id !== draft?._id).map((question) => <article className="rounded border p-3" key={question._id}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">{question.title} ? {question.points} pts</h2>
+            <h2 className="font-semibold">{question.title} &middot; {question.points} pts</h2>
             <div className="flex gap-2">
               <button className={secondary} disabled={Boolean(draft)} onClick={() => setDraft(question)}>Edit</button>
               <button className={secondary} disabled={Boolean(draft)} onClick={() => update({

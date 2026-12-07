@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
+import { FaBan, FaCheckCircle, FaEllipsisV } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 import { availability, errorMessage, formatDate, quizApi, type QuizSummary } from "./client";
 import { Alert, heading, primary, secondary } from "./ui";
@@ -51,7 +52,7 @@ export default function Quizzes({ params }: { params: Promise<{ cid: string }> }
       })}>+ Quiz</button>}
     </header>
     <Alert message={error} />
-    {!data && !error && <p>Loading quizzes?</p>}
+    {!data && !error && <p>Loading quizzes&hellip;</p>}
     {data && !quizzes.length && <p className="rounded border p-4">
       {data.faculty ? "No quizzes yet. Click + Quiz to add one." : "There are no published quizzes."}
     </p>}
@@ -62,18 +63,18 @@ export default function Quizzes({ params }: { params: Promise<{ cid: string }> }
           <div>
             <Link className="font-semibold text-red-800 hover:underline" href={url}>{quiz.title}</Link>
             <p className="text-sm text-neutral-700">
-              {availability(quiz)} ? Due {formatDate(quiz.due)} ? {quiz.points} pts ? {quiz.questionCount} questions
-              {quiz.score !== undefined && " ? Last score: " + quiz.score}
+              {availability(quiz)} &middot; Due {formatDate(quiz.due)} &middot; {quiz.points} pts &middot; {quiz.questionCount} questions
+              {quiz.score !== undefined && " \u00b7 Last score: " + quiz.score}
             </p>
           </div>
           {data?.faculty && <div className="flex items-start gap-2">
             <button type="button" className={secondary} disabled={busy}
               aria-label={quiz.published ? "Unpublish " + quiz.title : "Publish " + quiz.title}
               title={quiz.published ? "Published" : "Unpublished"} onClick={() => toggle(quiz)}>
-              {quiz.published ? "?" : "??"}
+              {quiz.published ? <FaCheckCircle aria-hidden="true" className="text-green-700" /> : <FaBan aria-hidden="true" className="text-neutral-600" />}
             </button>
             <details className="relative">
-              <summary className={secondary + " cursor-pointer list-none"} aria-label={"Options for " + quiz.title}>?</summary>
+              <summary className={secondary + " cursor-pointer list-none"} aria-label={"Options for " + quiz.title}><FaEllipsisV aria-hidden="true" /></summary>
               <div className="absolute right-0 z-10 grid min-w-40 gap-2 rounded border bg-white p-3 shadow">
                 <Link href={url}>Edit</Link>
                 <button className="text-left" disabled={busy} onClick={() => toggle(quiz)}>{quiz.published ? "Unpublish" : "Publish"}</button>

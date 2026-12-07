@@ -39,7 +39,7 @@ export default function QuizDetails({ params }: { params: Promise<{ cid: string;
   }, [cid, qid]);
   useEffect(() => () => camera?.getTracks().forEach((track) => track.stop()), [camera]);
 
-  if (!data) return error ? <Alert message={error} /> : <p>Loading quiz?</p>;
+  if (!data) return error ? <Alert message={error} /> : <p>Loading quiz&hellip;</p>;
   const { quiz } = data;
   if (delivery) return <QuizRunner delivery={delivery} camera={camera}
     update={async (answers, submit) => {
@@ -66,7 +66,7 @@ export default function QuizDetails({ params }: { params: Promise<{ cid: string;
     } finally { setBusy(false); }
   }
   return <section className="max-w-4xl">
-    <Link href={base} className="mb-3 inline-block text-red-800 hover:underline">? Quizzes</Link>
+    <Link href={base} className="mb-3 inline-block text-red-800 hover:underline">&larr; Quizzes</Link>
     <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <h1 className={heading + " mb-0"}>{quiz.title}</h1>
       {data.faculty && <div className="flex gap-2">
@@ -84,7 +84,7 @@ export default function QuizDetails({ params }: { params: Promise<{ cid: string;
         </div>)}
       </dl>
     </> : <>
-      <p className="my-4">{availability(quiz)} ? Due {formatDate(quiz.due)} ? {quiz.points} pts ? {quiz.questionCount} questions</p>
+      <p className="my-4">{availability(quiz)} &middot; Due {formatDate(quiz.due)} &middot; {quiz.points} pts &middot; {quiz.questionCount} questions</p>
       <p>Attempts remaining: {data.remaining}</p>
       {(data.active || (data.canStart && data.remaining > 0 && quiz.questionCount > 0)) && <form className="my-4 space-y-3"
         onSubmit={(event) => { event.preventDefault(); void start(); }}>

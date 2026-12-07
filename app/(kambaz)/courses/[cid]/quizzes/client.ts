@@ -92,7 +92,7 @@ export function errorMessage(error: unknown) {
 }
 
 export function formatDate(date?: string | null) {
-  return date ? new Date(date).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "?";
+  return date ? new Date(date).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "\u2014";
 }
 
 export function availability(quiz: QuizSummary) {

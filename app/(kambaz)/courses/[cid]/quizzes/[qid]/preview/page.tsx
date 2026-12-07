@@ -18,7 +18,7 @@ export default function Preview({ params }: { params: Promise<{ cid: string; qid
     return () => { current = false; };
   }, [cid, qid]);
 
-  if (!quiz) return error ? <Alert message={error} /> : <p>Loading preview?</p>;
+  if (!quiz) return error ? <Alert message={error} /> : <p>Loading preview&hellip;</p>;
   return <QuizRunner preview delivery={quiz}
     back={"/courses/" + encodeURIComponent(cid) + "/quizzes/" + qid + "/edit/questions"}
     backLabel="Edit Quiz"

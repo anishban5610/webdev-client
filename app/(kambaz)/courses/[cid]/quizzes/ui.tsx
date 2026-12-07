@@ -50,12 +50,12 @@ export function RichEditor({ label, html, onChange }: { label: string; html: str
 
 export function Results({ result }: { result: Result }) {
   return <section className="my-5 space-y-3">
-    <h2 className="text-xl font-semibold">Result ? {result.score} / {result.points} points</h2>
+    <h2 className="text-xl font-semibold">Result &middot; {result.score} / {result.points} points</h2>
     <p>Submitted {formatDate(result.submittedAt)}</p>
     {result.answers.map((answer) => <article key={answer.questionId}
       className={answer.correct ? "rounded border border-green-500 p-3" : "rounded border border-red-500 p-3"}>
       <h3 className={answer.correct ? "font-semibold text-green-800" : "font-semibold text-red-800"}>
-        {answer.correct ? "? Correct" : "? Incorrect"} ? {answer.title} ? {answer.earned} / {answer.points} pts
+        {answer.correct ? "\u2713 Correct" : "\u2717 Incorrect"} &middot; {answer.title} &middot; {answer.earned} / {answer.points} pts
       </h3>
       <RichText html={answer.prompt} />
       <p>Your answer: {answer.answer || "Unanswered"}</p>
