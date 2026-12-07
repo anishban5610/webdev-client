@@ -20,15 +20,16 @@ export default function Dashboard() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
+  const faculty = currentUser?.role === "FACULTY";
   const userId = currentUser?._id;
   const fetchCourses = useCallback(async () => {
     if (!userId) return { courses: await client.fetchAllCourses(), enrolledIds: [] };
     const [enrolled, all] = await Promise.all([
       client.findMyCourses(),
-      showAllCourses ? client.fetchAllCourses() : undefined,
+      showAllCourses && !faculty ? client.fetchAllCourses() : undefined,
     ]);
     return { courses: all ?? enrolled, enrolledIds: enrolled.map((course) => course._id) };
-  }, [userId, showAllCourses]);
+  }, [userId, showAllCourses, faculty]);
 
   useEffect(() => {
     let active = true;
@@ -66,6 +67,7 @@ export default function Dashboard() {
       <h1 id="wd-dashboard-title">Dashboard</h1>
       <hr />
       {error && <p role="alert" className="text-red-800">{error}</p>}
+      {faculty && <>
       <h5 className="flex flex-wrap items-center gap-2">
         New Course
         <button
@@ -115,11 +117,12 @@ export default function Dashboard() {
         value={course.startDate}
         onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
       />
+      </>}
       <hr />
       <h2 id="wd-dashboard-published">
         Published Courses ({courses.length})
       </h2>
-      <button
+      {currentUser && !faculty && <button
         type="button"
         id="wd-enrollments-toggle"
         aria-pressed={showAllCourses}
@@ -128,7 +131,7 @@ export default function Dashboard() {
         className="mb-2 rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
       >
         {showAllCourses ? "Show Enrolled Courses" : "Show All Courses"}
-      </button>
+      </button>}
       <hr />
       <div
         id="wd-dashboard-courses"
@@ -138,16 +141,16 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
-            onEdit={() => setCourse(c)}
+            onEdit={faculty ? () => setCourse(c) : undefined}
             enrolled={enrolledIds.includes(c._id)}
             enrollmentPending={pending}
-            onToggleEnrollment={currentUser ? () => saveCourse(() => enrolledIds.includes(c._id)
+            onToggleEnrollment={currentUser && !faculty ? () => saveCourse(() => enrolledIds.includes(c._id)
               ? enrollments.unenrollFromCourse(c._id)
               : enrollments.enrollIntoCourse(c._id)) : undefined}
-            onDelete={() => saveCourse(async () => {
+            onDelete={faculty ? () => saveCourse(async () => {
               await client.deleteCourse(c._id);
               setCourse((selected) => selected._id === c._id ? emptyCourse : selected);
-            })}
+            }) : undefined}
           />
         ))}
       </div>

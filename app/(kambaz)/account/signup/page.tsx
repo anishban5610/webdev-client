@@ -8,6 +8,7 @@ import { useAccountContext } from "../AccountContext";
 import * as client from "../client";
 
 export default function Signup() {
+  const [role, setRole] = useState<"FACULTY" | "STUDENT">("STUDENT");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [verifyPassword, setVerifyPassword] = useState("");
@@ -23,7 +24,7 @@ export default function Signup() {
     }
     setError("");
     try {
-      setCurrentUser(await client.signup({ username, password }));
+      setCurrentUser(await client.signup({ username, password, role }));
       router.push("/account/profile");
     } catch (error) {
       setError(client.accountError(error, "Unable to sign up"));
@@ -62,6 +63,14 @@ export default function Signup() {
         onChange={(e) => setVerifyPassword(e.target.value)}
         className="wd-verify-password mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
+
+      <label className="mb-2 block">Account type
+        <select className="block w-full rounded border p-2" value={role}
+          onChange={(event) => setRole(event.target.value === "FACULTY" ? "FACULTY" : "STUDENT")}>
+          <option value="STUDENT">Student</option>
+          <option value="FACULTY">Faculty</option>
+        </select>
+      </label>
 
       <button
         type="button"

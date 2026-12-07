@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useCanEditCourse } from "../../CourseEditingContext";
 import { useRouter } from "next/navigation";
 import * as client from "../../../assignmentsClient";
 import { useAssignmentsStore, type Assignment } from "../../../../store/assignmentsStore";
@@ -13,6 +14,7 @@ export default function AssignmentEditor({
 }) {
   const { cid, aid } = use(params);
   const router = useRouter();
+  const canEdit = useCanEditCourse();
   const [assignment, setAssignment] = useState<Assignment>();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -69,6 +71,15 @@ export default function AssignmentEditor({
   if (aid !== "new" && (assignment?._id !== aid || assignment.course !== cid)) {
     return error ? <p role="alert">{error}</p> : <p>Loading assignment…</p>;
   }
+
+  if (!canEdit) return assignment ? (
+    <article className="space-y-3 p-4">
+      <h1 className="text-2xl font-semibold">{assignment.title}</h1>
+      <p className="whitespace-pre-wrap">{assignment.description}</p>
+      <p>{assignment.points} points{assignment.due && " ? Due " + assignment.due}</p>
+      <Link href={assignmentsHref} className="text-red-800">Back to Assignments</Link>
+    </article>
+  ) : <Link href={assignmentsHref} className="text-red-800">Back to Assignments</Link>;
 
   return (
     <form key={`${cid}/${aid}`} onSubmit={save} id="wd-assignments-editor" className="max-w-3xl space-y-6 p-4 text-gray-700">

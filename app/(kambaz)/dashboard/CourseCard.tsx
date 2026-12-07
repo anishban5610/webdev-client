@@ -11,8 +11,8 @@ export default function CourseCard({
   onToggleEnrollment,
 }: {
   course: Course;
-  onEdit: () => void;
-  onDelete: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
   enrolled: boolean;
   enrollmentPending: boolean;
   onToggleEnrollment?: () => void;
@@ -43,7 +43,7 @@ export default function CourseCard({
           >
             Go
           </button>
-          <button
+          {onEdit && <button
             type="button"
             id="wd-edit-course-click"
             className="ms-2 inline-flex items-center justify-center rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
@@ -53,8 +53,8 @@ export default function CourseCard({
             }}
           >
             Edit
-          </button>
-          <button
+          </button>}
+          {onDelete && <button
             type="button"
             id="wd-delete-course-click"
             className="ms-2 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
@@ -64,7 +64,7 @@ export default function CourseCard({
             }}
           >
             Delete
-          </button>
+          </button>}
         </div>
       </Link>
       {onToggleEnrollment && (

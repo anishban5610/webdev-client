@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import Link from "next/link";
 import AssignmentItem from "./AssignmentItem";
+import { useCanEditCourse } from "../CourseEditingContext";
 import * as client from "../../assignmentsClient";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
 
@@ -13,6 +14,7 @@ export default function Assignments({
   params: Promise<{ cid: string }>;
 }) {
   const { cid } = use(params);
+  const canEdit = useCanEditCourse();
   const assignments = useAssignmentsStore((state) => state.assignments);
   const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
@@ -47,7 +49,7 @@ export default function Assignments({
             className="rounded border py-1.5 pr-3 pl-9 text-sm"
           />
         </div>
-        <div className="flex gap-2">
+        {canEdit && <div className="flex gap-2">
           <button
             id="wd-add-assignment-group"
             type="button"
@@ -62,19 +64,19 @@ export default function Assignments({
           >
             <FaPlus /> Assignment
           </Link>
-        </div>
+        </div>}
       </div>
       <h3
         id="wd-assignments-title"
         className="mb-3 flex items-center justify-between rounded bg-neutral-200 p-3 text-lg"
       >
         <span>ASSIGNMENTS 40% of Total</span>
-        <button
+        {canEdit && <button
           type="button"
           className="inline-flex items-center rounded border bg-white px-2 py-0.5 text-sm"
         >
           <FaPlus />
-        </button>
+        </button>}
       </h3>
       {error && <p role="alert" className="text-red-800">{error}</p>}
       <ul id="wd-assignment-list" className="m-0 list-none p-0">
@@ -84,7 +86,7 @@ export default function Assignments({
             cid={cid}
             aid={assignment._id}
             title={assignment.title}
-            onDelete={() => onDelete(assignment._id)}
+            onDelete={canEdit ? () => onDelete(assignment._id) : undefined}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
           />
         ))}

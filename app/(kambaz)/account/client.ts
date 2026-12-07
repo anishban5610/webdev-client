@@ -10,7 +10,7 @@ type Credentials = { username: string; password: string };
 
 export const signin = async (credentials: Credentials) =>
   (await api.post<User>("/signin", credentials)).data;
-export const signup = async (credentials: Credentials) =>
+export const signup = async (credentials: Credentials & { role: "FACULTY" | "STUDENT" }) =>
   (await api.post<User>("/signup", credentials)).data;
 export const profile = async () => (await api.get<User>("/profile")).data;
 export const updateUser = async (user: Pick<User, "_id"> & Partial<User> & { password?: string }) =>

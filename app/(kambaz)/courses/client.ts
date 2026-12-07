@@ -3,9 +3,8 @@ import type { User } from "../account/AccountContext";
 import type { Course } from "../store/coursesStore";
 import type { CourseModule } from "../store/modulesStore";
 
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:4000";
-const COURSES_API = `${HTTP_SERVER}/api/courses`;
-const MODULES_API = `${HTTP_SERVER}/api/modules`;
+const COURSES_API = "/api/courses";
+const MODULES_API = "/api/modules";
 const MY_COURSES_API = "/api/users/current/courses";
 const axiosWithCredentials = axios.create({ withCredentials: true });
 

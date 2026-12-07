@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import type coursesJson from "../database/courses.json";
 
-export type Course = (typeof coursesJson)[number];
+export type Course = (typeof coursesJson)[number] & { creator?: string };
 
 const emptyCourse: Course = {
   _id: "0",

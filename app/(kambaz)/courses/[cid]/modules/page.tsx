@@ -4,12 +4,14 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Module from "./Module";
+import { useCanEditCourse } from "../CourseEditingContext";
 import ModulesControls from "./ModulesControls";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
 import * as client from "../../client";
 
 export default function Modules() {
   const { cid } = useParams();
+  const canEdit = useCanEditCourse();
   const courseId = typeof cid === "string" ? cid : "";
 
   const modules = useModulesStore((state) => state.modules);
@@ -61,12 +63,12 @@ export default function Modules() {
 
   return (
     <div>
-      <ModulesControls key={courseId} onAddModule={onAddModule} disabled={loadedCourseId !== courseId} />
+      {canEdit && <ModulesControls key={courseId} onAddModule={onAddModule} disabled={loadedCourseId !== courseId} />}
       {error && <p role="alert" className="text-red-800">{error}</p>}
 
       <ul id="wd-modules" className="m-0 list-none p-0">
         {loadedCourseId === courseId && modules.map((module) => (
-          <Module key={module._id} module={module} onUpdate={onUpdateModule} onRemove={onRemoveModule} />
+          <Module key={module._id} module={module} canEdit={canEdit} onUpdate={onUpdateModule} onRemove={onRemoveModule} />
         ))}
       </ul>
     </div>
